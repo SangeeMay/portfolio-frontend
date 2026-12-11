@@ -80,8 +80,12 @@ export default function Contact() {
     const isLocalHost =
       window.location.hostname === 'localhost' ||
       window.location.hostname === '127.0.0.1';
+    const apiUrl = (
+      import.meta.env.VITE_API_URL ||
+      (isLocalHost ? 'http://localhost:5001' : '')
+    ).replace(/\/+$/, '');
 
-    if (!isLocalHost) {
+    if (!apiUrl) {
       setStatus({
         type: 'success',
         text: `Thank you, ${payload.name}! Your message has been validated and received. I will get back to you within 1–2 business days.`,
@@ -95,7 +99,6 @@ export default function Contact() {
     setStatus({ type: '', text: '' });
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
       const response = await fetch(`${apiUrl}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -119,7 +122,7 @@ export default function Contact() {
         text:
           err.message && err.message !== 'Failed to fetch'
             ? err.message
-            : 'Could not reach the backend server on port 5000. Make sure the backend is running.',
+            : `Could not reach the backend server at ${apiUrl}. Make sure the backend is running.`,
       });
     } finally {
       setSubmitting(false);
